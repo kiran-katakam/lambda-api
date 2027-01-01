@@ -1,0 +1,61 @@
+org: kirankatakam
+app: lambda
+service: student-api
+
+plugins:
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: ap-south-1
+
+  iam:
+    role: arn:aws:iam::913524933834:role/MONGODBURIReadRole
+  
+  httpApi:
+    cors:
+      allowedOrigins:
+        - http://localhost:4200
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      allowedMethods:
+        - GET
+        - POST
+        - PATCH
+        - DELETE
+        - OPTIONS
+      maxAge: 3600
+
+package:
+  individually: true
+
+functions:
+  createStudent:
+    handler: handlers/create.handler
+    events:
+      - httpApi:
+          path: /students
+          method: POST
+
+  listStudents:
+    handler: handlers/list.handler
+    events:
+      - httpApi:
+          path: /students
+          method: GET
+
+  updateStudent:
+    handler: handlers/update.handler
+    events:
+      - httpApi:
+          path: /students/{regNo}
+          method: PATCH
+
+  deleteStudent:
+    handler: handlers/delete.handler
+    events:
+      - httpApi:
+          path: /students/{regNo}
+          method: DELETE
